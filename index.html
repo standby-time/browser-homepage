@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主页</title>
+<style>
+  /* ---------- 主题变量：浅色为默认，深色随系统自动切换 ---------- */
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --text: #1f1f1f;
+    --text-secondary: #808080;
+    --border: #e0e0e0;
+    --accent: #2f6fed;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.10);
+    --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.14);
+    --glow-1: rgba(47, 111, 237, 0.28);
+    --glow-2: rgba(47, 111, 237, 0.14);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1e;
+      --card: #2b2b2b;
+      --text: #e6e6e6;
+      --text-secondary: #9a9a9a;
+      --border: #3d3d3d;
+      --accent: #5b8def;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.45);
+      --glow-1: rgba(91, 141, 239, 0.45);
+      --glow-2: rgba(91, 141, 239, 0.20);
+    }
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 18vh; /* 内容整体上移，视觉重心靠上 */
+    background: url("photo.jpg") center / cover no-repeat;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+      "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  /* ---------- 时钟与问候 ---------- */
+  #clock {
+    font-size: 80px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  #greeting {
+    margin-top: 8px;
+    font-size: 16px;
+    color: #000;
+  }
+
+  /* ---------- 搜索框 ---------- */
+  #search-form {
+    margin-top: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(640px, 92vw);
+    padding: 8px 8px 8px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  #search-form:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+  }
+  #search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    font-family: inherit;
+  }
+  #search-input::placeholder { color: var(--text-secondary); }
+  #engine-btn {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  #engine-btn:hover { background: var(--bg); color: var(--accent); }
+
+  /* ---------- 链接网格 ---------- */
+  #grid {
+    margin-top: 56px;
+    display: grid;
+    grid-template-columns: repeat(6, 100px);
+    grid-auto-rows: 100px;
+    gap: 20px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-decoration: none;
+    color: var(--text);
+    box-shadow: var(--shadow);
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    /* 边缘模糊亮色光晕，替代边框变色 */
+    box-shadow: var(--shadow-hover), 0 0 14px var(--glow-2), 0 0 30px var(--glow-1);
+  }
+  .card-icon { font-size: 30px; line-height: 1; }
+  .card-name { font-size: 14px; color: var(--text-secondary); }
+  .card:hover .card-name { color: var(--text); }
+
+  @media (max-width: 900px) {
+    #grid { grid-template-columns: repeat(4, 100px); }
+  }
+  @media (max-width: 600px) {
+    #grid { grid-template-columns: repeat(3, 100px); }
+    #clock { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+
+  <div id="clock">--:--</div>
+  <div id="greeting"></div>
+
+  <form id="search-form">
+    <input id="search-input" type="text" placeholder="搜索…" autocomplete="off" spellcheck="false">
+    <button id="engine-btn" type="button" title="点击切换搜索引擎">G</button>
+  </form>
+
+  <div id="grid"></div>
+
+<script>
+  // 链接数据：在这里增删链接，格式 { name: 名称, url: 地址, icon: 图标 }
+  const LINKS = [
+    { name: "GitHub", url: "https://github.com", icon: "🐙" },
+    { name: "B站", url: "https://www.bilibili.com", icon: "📺" },
+    { name: "知乎", url: "https://www.zhihu.com", icon: "🧠" },
+    { name: "Gmail", url: "https://mail.google.com", icon: "✉️" },
+    { name: "翻译", url: "https://translate.google.com", icon: "🌐" },
+    { name: "天气", url: "https://www.msn.com/zh-cn/weather/forecast", icon: "🌤️" },
+    { name: "豆瓣", url: "https://www.douban.com", icon: "📚" },
+    { name: "CSDN", url: "https://www.csdn.net", icon: "💻" },
+  ];
+
+  const ENGINES = {
+    google: { label: "G", name: "Google", search: "https://www.google.com/search?q=" },
+    bing:   { label: "B", name: "Bing",   search: "https://www.bing.com/search?q=" },
+  };
+
+  const clockEl = document.getElementById("clock");
+  const greetingEl = document.getElementById("greeting");
+  const formEl = document.getElementById("search-form");
+  const inputEl = document.getElementById("search-input");
+  const engineBtnEl = document.getElementById("engine-btn");
+  const gridEl = document.getElementById("grid");
+
+  // ---------- 时钟与问候 ----------
+  function pad(n) { return String(n).padStart(2, "0"); }
+
+  function updateClock() {
+    const now = new Date();
+    clockEl.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
+    const h = now.getHours();
+    let text;
+    if (h >= 5 && h < 11) text = "早上好";
+    else if (h < 13) text = "中午好";
+    else if (h < 18) text = "下午好";
+    else if (h < 23) text = "晚上好";
+    else text = "夜深了";
+    greetingEl.textContent = text + "，Standby-Time";
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ---------- 搜索引擎切换 ----------
+  let engine = localStorage.getItem("engine") === "bing" ? "bing" : "google";
+
+  function renderEngine() {
+    engineBtnEl.textContent = ENGINES[engine].label;
+    engineBtnEl.title = "当前：" + ENGINES[engine].name + "（点击切换）";
+    inputEl.placeholder = "在 " + ENGINES[engine].name + " 中搜索…";
+  }
+
+  engineBtnEl.addEventListener("click", () => {
+    engine = engine === "google" ? "bing" : "google";
+    localStorage.setItem("engine", engine);
+    renderEngine();
+    inputEl.focus();
+  });
+
+  formEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = inputEl.value.trim();
+    if (!q) { inputEl.focus(); return; }
+    window.open(ENGINES[engine].search + encodeURIComponent(q), "_blank");
+  });
+
+  // ---------- 渲染链接网格 ----------
+  for (const link of LINKS) {
+    const a = document.createElement("a");
+    a.className = "card";
+    a.href = link.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+
+    const icon = document.createElement("span");
+    icon.className = "card-icon";
+    icon.textContent = link.icon;
+
+    const name = document.createElement("span");
+    name.className = "card-name";
+    name.textContent = link.name;
+
+    a.append(icon, name);
+    gridEl.appendChild(a);
+  }
+
+  renderEngine();
+</script>
+</body>
+</html>
